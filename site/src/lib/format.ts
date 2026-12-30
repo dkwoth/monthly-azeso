@@ -12,3 +12,8 @@ export function formatDate(date: string): string {
 export function toSearchAddress(location: string): string {
   return location.match(/^.*?\s\d+(-\d+)?(?=[\s,(]|$)/)?.[0] ?? location
 }
+
+/** 카카오맵 검색 결과 주소. 가게를 하나로 특정하지 못했을 때 쓴다. */
+export function toKakaoSearchUrl(title: string): string {
+  return `https://map.kakao.com/link/search/${encodeURIComponent(title)}`
+}

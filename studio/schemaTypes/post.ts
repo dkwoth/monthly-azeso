@@ -23,6 +23,7 @@ export const post = defineType({
       name: 'title',
       title: '제목',
       type: 'string',
+      description: '가게 이름. 카카오맵에서 가게를 찾는 데도 쓰입니다.',
       validation: (rule) => rule.required(),
     }),
     defineField({
@@ -57,13 +58,8 @@ export const post = defineType({
       title: '위치',
       type: 'string',
       description:
-        '번지까지 포함한 주소. 후기 페이지 지도의 핀 위치로도 쓰입니다. (예: 서울 중구 세종대로 110)',
+        '번지까지 포함한 주소. 후기 페이지 지도의 핀과 카카오맵 가게 연결에 쓰입니다. (예: 서울 중구 세종대로 110)',
       validation: (rule) => rule.required(),
-    }),
-    defineField({
-      name: 'mapUrl',
-      title: '지도 링크',
-      type: 'url',
     }),
     defineField({
       name: 'rating',

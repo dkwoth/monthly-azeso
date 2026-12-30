@@ -3,12 +3,7 @@ type LatLng = object
 type Size = object
 type Point = object
 type MarkerImage = object
-
-export interface KakaoMapInstance {
-  /** 확대 레벨 (1이 가장 가까움) */
-  getLevel(): number
-  setLevel(level: number, options?: {animate?: boolean}): void
-}
+type KakaoMapInstance = object
 
 interface AddressResult {
   /** 경도 */
@@ -19,12 +14,18 @@ interface AddressResult {
   address_type: string
 }
 
+interface PlaceResult {
+  /** 장소 ID */
+  id: string
+  place_name: string
+}
+
 interface KakaoMaps {
   load(callback: () => void): void
   LatLng: new (lat: number, lng: number) => LatLng
   Map: new (
     container: HTMLElement,
-    options: {center: LatLng; level?: number; scrollwheel?: boolean},
+    options: {center: LatLng; level?: number; draggable?: boolean; scrollwheel?: boolean},
   ) => KakaoMapInstance
   Marker: new (options: {
     map: KakaoMapInstance
@@ -39,6 +40,14 @@ interface KakaoMaps {
       addressSearch(
         address: string,
         callback: (results: AddressResult[], status: string) => void,
+      ): void
+    }
+    Places: new () => {
+      keywordSearch(
+        keyword: string,
+        callback: (results: PlaceResult[], status: string) => void,
+        /** radius: location에서 떨어진 거리 (m) */
+        options: {location: LatLng; radius: number},
       ): void
     }
     Status: {OK: string}
@@ -72,4 +81,37 @@ export function loadKakaoMaps(appKey: string): Promise<KakaoMaps> {
     document.head.appendChild(script)
   })
   return sdk
+}
+
+const PLACE_SEARCH_RADIUS = 200
+
+/**
+ * 주소 좌표 근처에서 이름이 맞는 가게를 찾아 카카오맵 장소 주소를 돌려준다.
+ * 주소 근처로 한정하므로 이름이 같은 다른 동네 가게와 섞이지 않는다. 못 찾으면 null.
+ */
+export function findPlaceUrl(
+  maps: KakaoMaps,
+  title: string,
+  center: LatLng,
+): Promise<string | null> {
+  const normalize = (name: string) => name.replace(/\s/g, '').toLowerCase()
+  const target = normalize(title)
+
+  return new Promise((resolve) => {
+    new maps.services.Places().keywordSearch(
+      title,
+      (results, status) => {
+        if (status !== maps.services.Status.OK) return resolve(null)
+        // 지점명이 붙거나("하이디라오 대학로점") 한쪽 이름이 더 짧은 경우까지 같은 가게로 본다
+        const place =
+          results.find((r) => normalize(r.place_name) === target) ??
+          results.find((r) => {
+            const name = normalize(r.place_name)
+            return name.includes(target) || target.includes(name)
+          })
+        resolve(place ? `https://map.kakao.com/link/map/${place.id}` : null)
+      },
+      {location: center, radius: PLACE_SEARCH_RADIUS},
+    )
+  })
 }
