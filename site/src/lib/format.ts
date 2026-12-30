@@ -12,3 +12,19 @@ export function formatDate(date: string): string {
 export function toSearchAddress(location: string): string {
   return location.match(/^.*?\s\d+(-\d+)?(?=[\s,(]|$)/)?.[0] ?? location
 }
+
+/**
+ * 후기의 카카오맵 링크. Studio에 카카오맵 링크가 있으면 그 가게로 바로 연결하고,
+ * 비어 있거나 다른 지도(네이버 등) 링크면 상호 검색으로 연결한다.
+ */
+export function toKakaoMapUrl(mapUrl: string | null | undefined, title: string): string {
+  if (mapUrl && isKakaoMapUrl(mapUrl)) return mapUrl
+  return `https://map.kakao.com/link/search/${encodeURIComponent(title)}`
+}
+
+// studio/schemaTypes/post.ts 의 검증과 같은 목록을 유지한다
+function isKakaoMapUrl(url: string): boolean {
+  if (!URL.canParse(url)) return false
+  const host = new URL(url).hostname
+  return ['kko.to', 'kko.kakao.com', 'map.kakao.com'].includes(host) || host.endsWith('.map.kakao.com')
+}

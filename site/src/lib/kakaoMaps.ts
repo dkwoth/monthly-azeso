@@ -3,12 +3,7 @@ type LatLng = object
 type Size = object
 type Point = object
 type MarkerImage = object
-
-export interface KakaoMapInstance {
-  /** 확대 레벨 (1이 가장 가까움) */
-  getLevel(): number
-  setLevel(level: number, options?: {animate?: boolean}): void
-}
+type KakaoMapInstance = object
 
 interface AddressResult {
   /** 경도 */
@@ -24,7 +19,7 @@ interface KakaoMaps {
   LatLng: new (lat: number, lng: number) => LatLng
   Map: new (
     container: HTMLElement,
-    options: {center: LatLng; level?: number; scrollwheel?: boolean},
+    options: {center: LatLng; level?: number; draggable?: boolean; scrollwheel?: boolean},
   ) => KakaoMapInstance
   Marker: new (options: {
     map: KakaoMapInstance

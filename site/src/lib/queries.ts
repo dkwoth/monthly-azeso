@@ -39,8 +39,10 @@ export const postBySlugQuery = groq`
     gallery,
     body,
     "categories": categories[]->{${categoryProjection}},
-    "members": members[]->{name},
+    "members": members[]->{"id": _id, name},
     author->{
+      "id": _id,
+      "slug": slug.current,
       name,
       bio,
       image,

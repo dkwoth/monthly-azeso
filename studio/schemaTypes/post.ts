@@ -3,6 +3,13 @@ import {GalleryCoverInput} from '../components/GalleryCoverInput'
 
 type GalleryImage = {_key: string; asset?: {_ref?: string}}
 
+// site/src/lib/format.ts 의 isKakaoMapUrl 과 같은 목록을 유지한다
+function isKakaoMapUrl(url: string): boolean {
+  if (!URL.canParse(url)) return false
+  const host = new URL(url).hostname
+  return ['kko.to', 'kko.kakao.com', 'map.kakao.com'].includes(host) || host.endsWith('.map.kakao.com')
+}
+
 export const post = defineType({
   name: 'post',
   title: '후기',
@@ -62,8 +69,16 @@ export const post = defineType({
     }),
     defineField({
       name: 'mapUrl',
-      title: '지도 링크',
+      title: '카카오맵 링크',
       type: 'url',
+      description:
+        '카카오맵에서 가게를 찾아 공유 → 링크 복사로 받은 주소. 비워 두면 가게 이름 검색으로 연결됩니다. (예: https://kko.to/…)',
+      validation: (rule) =>
+        rule.custom((url) =>
+          !url || isKakaoMapUrl(url)
+            ? true
+            : '카카오맵 링크만 넣을 수 있습니다. 카카오맵 공유 링크로 바꾸거나 비워 두세요.',
+        ),
     }),
     defineField({
       name: 'rating',

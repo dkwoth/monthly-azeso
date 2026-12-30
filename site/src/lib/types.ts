@@ -40,6 +40,8 @@ export interface PostListItem {
 }
 
 export interface AuthorData {
+  id: string
+  slug?: string | null
   name: string
   bio?: string
   image?: Image
@@ -54,11 +56,11 @@ export interface PostDetail {
   excerpt: string
   rating: number
   location: string
-  mapUrl?: string
+  mapUrl?: string | null
   gallery: Image[]
   body?: PortableTextBlock[]
   categories: Category[]
-  members: {name: string}[]
+  members: {id: string; name: string}[]
   author: AuthorData | null
 }
 
