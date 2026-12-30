@@ -7,10 +7,13 @@ import CategoryBadge from '@/components/CategoryBadge'
 import PostCard from '@/components/PostCard'
 import AuthorCard from '@/components/AuthorCard'
 import PostImageGallery from '@/components/PostImageGallery'
+import KakaoMap from '@/components/KakaoMap'
 import PortableTextBody from '@/components/PortableTextBody'
 import {getAllPostCards, getPostBySlug, getPostSlugs} from '@/lib/data'
 import {urlFor} from '@/lib/image'
 import {formatDate} from '@/lib/format'
+
+const kakaoMapKey = process.env.NEXT_PUBLIC_KAKAO_MAP_KEY
 
 export async function generateStaticParams() {
   const slugs = await getPostSlugs()
@@ -106,7 +109,7 @@ export default async function PostPage({params}: {params: Promise<{slug: string}
                     href={post.mapUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 bg-black text-white hover:bg-accent transition-colors duration-200"
+                    className="shrink-0 whitespace-nowrap text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 bg-black text-white hover:bg-accent transition-colors duration-200"
                   >
                     지도 보기 →
                   </a>
@@ -133,6 +136,9 @@ export default async function PostPage({params}: {params: Promise<{slug: string}
               />
             </div>
           )}
+
+          {/* Map: 작성자마다 글 구성이 다르므로 본문과 작성자 카드 사이에 끼워 넣지 않는다 */}
+          {kakaoMapKey && <KakaoMap appKey={kakaoMapKey} location={post.location} />}
 
           {/* Back */}
           <div className="mt-10 pt-8 border-t-2 border-black">
