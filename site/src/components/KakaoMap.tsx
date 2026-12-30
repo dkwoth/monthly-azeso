@@ -1,17 +1,15 @@
 'use client'
 
 import {useEffect, useRef, useState} from 'react'
-import {toSearchAddress} from '@/lib/format'
-import {loadKakaoMaps} from '@/lib/kakaoMaps'
+import {toKakaoSearchUrl, toSearchAddress} from '@/lib/format'
+import {findPlaceUrl, loadKakaoMaps} from '@/lib/kakaoMaps'
 
 interface Props {
   /** 없으면 지도 없이 링크만 보여 준다 */
   appKey?: string
   /** 후기의 위치 (번지까지 포함한 주소) */
   location: string
-  /** 지도를 누르면 열리는 카카오맵 주소 */
-  href: string
-  /** 가게 이름 (링크 설명용) */
+  /** 가게 이름. 주소 근처에서 이 이름의 가게를 찾아 연결한다 */
   title: string
 }
 
@@ -24,13 +22,14 @@ const PIN_SRC = `data:image/svg+xml,${encodeURIComponent(
 /**
  * 위치 주소를 좌표로 바꿔 핀을 찍는 카카오맵. 후기 하단 카드 안에서 작성자 아래에 놓인다.
  * 좌표는 저장하지 않고 페이지를 열 때마다 변환한다 (카카오 운영정책상 API 결과 저장 불가).
- * 지도는 조작할 수 없고, 누르면 카카오맵이 새 창으로 열린다.
- * 키가 없거나 SDK 로드·주소 변환에 실패하면 지도 자리에 링크만 남긴다.
+ * 지도는 조작할 수 없고, 누르면 카카오맵의 그 가게가 새 창으로 열린다. 가게를 못 찾으면 이름 검색으로 연결한다.
+ * 키가 없거나 SDK 로드·주소 변환에 실패하면 지도 자리에 이름 검색 링크만 남긴다.
  */
-export default function KakaoMap({appKey, location, href, title}: Props) {
+export default function KakaoMap({appKey, location, title}: Props) {
   const address = toSearchAddress(location)
   const containerRef = useRef<HTMLDivElement>(null)
   const [failed, setFailed] = useState(!appKey)
+  const [placeUrl, setPlaceUrl] = useState<string | null>(null)
 
   useEffect(() => {
     const container = containerRef.current
@@ -69,17 +68,21 @@ export default function KakaoMap({appKey, location, href, title}: Props) {
               offset: new maps.Point(PIN.width / 2, PIN.height - 1),
             }),
           })
+          findPlaceUrl(maps, title, center).then((url) => {
+            if (!cancelled) setPlaceUrl(url)
+          })
         })
       })
       .catch(fail)
 
     return () => {
       cancelled = true
+      setPlaceUrl(null)
       container.replaceChildren()
     }
-  }, [appKey, address])
+  }, [appKey, address, title])
 
-  const link = {href, target: '_blank', rel: 'noopener noreferrer'}
+  const link = {href: placeUrl ?? toKakaoSearchUrl(title), target: '_blank', rel: 'noopener noreferrer'}
 
   if (failed) {
     return (

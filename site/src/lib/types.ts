@@ -56,7 +56,6 @@ export interface PostDetail {
   excerpt: string
   rating: number
   location: string
-  mapUrl?: string | null
   gallery: Image[]
   body?: PortableTextBlock[]
   categories: Category[]

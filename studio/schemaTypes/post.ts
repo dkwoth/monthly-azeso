@@ -3,13 +3,6 @@ import {GalleryCoverInput} from '../components/GalleryCoverInput'
 
 type GalleryImage = {_key: string; asset?: {_ref?: string}}
 
-// site/src/lib/format.ts 의 isKakaoMapUrl 과 같은 목록을 유지한다
-function isKakaoMapUrl(url: string): boolean {
-  if (!URL.canParse(url)) return false
-  const host = new URL(url).hostname
-  return ['kko.to', 'kko.kakao.com', 'map.kakao.com'].includes(host) || host.endsWith('.map.kakao.com')
-}
-
 export const post = defineType({
   name: 'post',
   title: '후기',
@@ -30,6 +23,7 @@ export const post = defineType({
       name: 'title',
       title: '제목',
       type: 'string',
+      description: '가게 이름. 카카오맵에서 가게를 찾는 데도 쓰입니다.',
       validation: (rule) => rule.required(),
     }),
     defineField({
@@ -64,21 +58,8 @@ export const post = defineType({
       title: '위치',
       type: 'string',
       description:
-        '번지까지 포함한 주소. 후기 페이지 지도의 핀 위치로도 쓰입니다. (예: 서울 중구 세종대로 110)',
+        '번지까지 포함한 주소. 후기 페이지 지도의 핀과 카카오맵 가게 연결에 쓰입니다. (예: 서울 중구 세종대로 110)',
       validation: (rule) => rule.required(),
-    }),
-    defineField({
-      name: 'mapUrl',
-      title: '카카오맵 링크',
-      type: 'url',
-      description:
-        '카카오맵에서 가게를 찾아 공유 → 링크 복사로 받은 주소. 비워 두면 가게 이름 검색으로 연결됩니다. (예: https://kko.to/…)',
-      validation: (rule) =>
-        rule.custom((url) =>
-          !url || isKakaoMapUrl(url)
-            ? true
-            : '카카오맵 링크만 넣을 수 있습니다. 카카오맵 공유 링크로 바꾸거나 비워 두세요.',
-        ),
     }),
     defineField({
       name: 'rating',

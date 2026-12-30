@@ -35,7 +35,6 @@ export const postBySlugQuery = groq`
     excerpt,
     rating,
     location,
-    mapUrl,
     gallery,
     body,
     "categories": categories[]->{${categoryProjection}},

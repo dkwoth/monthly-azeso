@@ -11,7 +11,6 @@ import KakaoMap from '@/components/KakaoMap'
 import PortableTextBody from '@/components/PortableTextBody'
 import {getAllPostCards, getPostBySlug, getPostSlugs} from '@/lib/data'
 import {urlFor} from '@/lib/image'
-import {toKakaoMapUrl} from '@/lib/format'
 
 const kakaoMapKey = process.env.NEXT_PUBLIC_KAKAO_MAP_KEY
 
@@ -97,12 +96,7 @@ export default async function PostPage({params}: {params: Promise<{slug: string}
                 favoriteCategories={post.author.favoriteCategories ?? []}
               />
             )}
-            <KakaoMap
-              appKey={kakaoMapKey}
-              location={post.location}
-              href={toKakaoMapUrl(post.mapUrl, post.title)}
-              title={post.title}
-            />
+            <KakaoMap appKey={kakaoMapKey} location={post.location} title={post.title} />
           </div>
 
           {/* Back */}
