@@ -56,6 +56,8 @@ export const post = defineType({
       name: 'location',
       title: '위치',
       type: 'string',
+      description:
+        '번지까지 포함한 주소. 후기 페이지 지도의 핀 위치로도 쓰입니다. (예: 서울 중구 세종대로 110)',
       validation: (rule) => rule.required(),
     }),
     defineField({

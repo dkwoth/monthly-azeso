@@ -4,3 +4,11 @@ export function formatDate(date: string): string {
   if (!y || !m || !d) return date
   return `${y}년 ${m}월 ${d}일`
 }
+
+/**
+ * 위치 문자열에서 번지까지만 남긴다. 뒤에 붙은 건물명·층은 주소 검색을 방해한다.
+ * 예: "서울 종로구 대학로 146 혜화동씨티밸리 3층" → "서울 종로구 대학로 146"
+ */
+export function toSearchAddress(location: string): string {
+  return location.match(/^.*?\s\d+(-\d+)?(?=[\s,(]|$)/)?.[0] ?? location
+}

@@ -18,10 +18,20 @@ monthly-azeso/
 
 프로젝트별 설정(projectId, dataset 등)은 레포에 커밋하지 않고 `.env`에서 로드합니다. 각 디렉터리의 `.env.example`을 복사해 채우세요.
 
-- `site/.env.local` ← `site/.env.example` (`NEXT_PUBLIC_SANITY_*`)
+- `site/.env.local` ← `site/.env.example` (`NEXT_PUBLIC_SANITY_*`, `NEXT_PUBLIC_KAKAO_MAP_KEY`)
 - `studio/.env` ← `studio/.env.example` (`SANITY_STUDIO_*`)
 
 CI/호스팅에서는 같은 값을 각 플랫폼의 환경변수(GitHub Actions Variables, Cloudflare Pages 환경변수)로 넣습니다.
+
+### 카카오맵 (선택)
+
+`NEXT_PUBLIC_KAKAO_MAP_KEY`가 설정돼 있으면 후기 상세 페이지에 `위치` 주소로 핀을 찍은 지도가 나옵니다. 키가 없거나 주소를 찾지 못하면 지도 링크만 보입니다.
+
+1. [카카오 개발자 콘솔](https://developers.kakao.com)에서 앱을 만들고 **카카오맵 → 사용 설정**을 켭니다.
+2. **JavaScript 키**에 JavaScript SDK 도메인을 등록합니다: 실제 사이트 주소, `http://localhost:3000`
+3. 키를 `site/.env.local`과 Cloudflare Pages 환경변수에 넣고 다시 빌드합니다.
+
+등록하지 않은 도메인(Cloudflare 미리보기 등)에서는 지도가 나오지 않습니다. 좌표는 저장하지 않고 페이지를 열 때 주소에서 변환합니다(카카오 정책상 API 결과를 저장할 수 없음).
 
 ## 로컬 개발
 
@@ -46,7 +56,7 @@ Studio에서 저장/발행하면 Sanity 클라우드에 즉시 반영됩니다. 
 ### 2. 프론트엔드(블로그) — Cloudflare Pages (정적)
 
 - **Cloudflare Pages 설정**: 루트 디렉터리 `site`, 빌드 명령 `npm run build`, **출력 디렉터리 `out`**
-- **환경변수**: `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`
+- **환경변수**: `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `NEXT_PUBLIC_KAKAO_MAP_KEY`(선택)
 - 정적 사이트라 **글을 고쳐도 재빌드 전엔 반영되지 않습니다.** 자동 반영하려면:
   - Cloudflare Pages에서 **Deploy Hook URL** 생성
   - Sanity `manage` → API → Webhooks 에 등록 → 글 발행 시 자동 재빌드
