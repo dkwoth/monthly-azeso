@@ -51,7 +51,9 @@ export const post = defineType({
       title: '카테고리',
       type: 'array',
       of: [{type: 'reference', to: [{type: 'category'}]}],
-      validation: (rule) => rule.required().min(1),
+      description:
+        '그날 주문한 메뉴의 음식 종류를 모두 고르세요. 곁들이는 빼고 고릅니다. (예: 순대모듬과 술국을 먹었다면 고기, 탕)',
+      validation: (rule) => rule.required().min(1).unique(),
     }),
     defineField({
       name: 'location',

@@ -35,6 +35,8 @@ export const member = defineType({
       title: '선호 카테고리',
       type: 'array',
       of: [{type: 'reference', to: [{type: 'category'}]}],
+      description: '특히 좋아하는 음식 종류만 고르세요. 비워 두면 사이트에 표시되지 않습니다.',
+      validation: (rule) => rule.unique(),
     }),
     defineField({
       name: 'userId',
