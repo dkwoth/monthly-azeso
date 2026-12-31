@@ -39,12 +39,19 @@ export default async function PostPage({params}: {params: Promise<{slug: string}
     urlFor(img).width(1600).auto('format').url(),
   )
 
-  // 관련 후기 (같은 카테고리, 최대 3개)
-  const allPosts = await getAllPostCards()
+  // 관련 후기 (겹치는 카테고리가 많은 순, 같으면 최신순, 최대 3개)
+  const allPosts = await getAllPostCards() // 최신순 정렬됨
   const currentCatIds = post.categories.map((c) => c.id)
   const related = allPosts
-    .filter((p) => p.slug !== post.slug && p.categories.some((c) => currentCatIds.includes(c.id)))
+    .filter((p) => p.slug !== post.slug)
+    .map((p) => ({
+      post: p,
+      overlap: p.categories.filter((c) => currentCatIds.includes(c.id)).length,
+    }))
+    .filter(({overlap}) => overlap > 0)
+    .sort((a, b) => b.overlap - a.overlap)
     .slice(0, 3)
+    .map(({post}) => post)
 
   return (
     <>
@@ -54,7 +61,13 @@ export default async function PostPage({params}: {params: Promise<{slug: string}
           {/* Categories */}
           <div className="flex flex-wrap gap-2 mb-4">
             {post.categories.map((cat) => (
-              <CategoryBadge key={cat.id} label={cat.label} color={cat.color} />
+              <CategoryBadge
+                key={cat.id}
+                label={cat.label}
+                color={cat.color}
+                size="md"
+                href={`/posts?category=${cat.id}`}
+              />
             ))}
           </div>
 

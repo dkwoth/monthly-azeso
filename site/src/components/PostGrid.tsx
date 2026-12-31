@@ -1,14 +1,16 @@
 'use client'
 
-import {useState} from 'react'
 import Link from 'next/link'
+import {useSearchParams} from 'next/navigation'
 import {formatDate} from '@/lib/format'
 import type {Category, PostCardData} from '@/lib/types'
+import CategoryFilter, {type FilterItem} from './CategoryFilter'
 import SojuGlassIcon from './SojuGlassIcon'
 
 interface Props {
   posts: PostCardData[]
   allCategories: Category[]
+  activeCategory?: string | null
 }
 
 function RatingIcon({filled}: {filled: boolean}) {
@@ -73,55 +75,42 @@ function PostCard({post}: {post: PostCardData}) {
   )
 }
 
-export default function PostGrid({posts, allCategories}: Props) {
-  const [activeCategory, setActiveCategory] = useState<string>('all')
+export default function PostGrid({posts, allCategories, activeCategory}: Props) {
+  // 후기가 있는 카테고리만, 후기가 많은 순으로
+  const filters: FilterItem[] = allCategories
+    .map((cat) => ({
+      id: cat.id,
+      label: cat.label,
+      count: posts.filter((p) => p.categories.some((c) => c.id === cat.id)).length,
+    }))
+    .filter((cat) => cat.count > 0)
+    .sort((a, b) => b.count - a.count)
 
-  const filtered =
-    activeCategory === 'all'
-      ? posts
-      : posts.filter((p) => p.categories.some((c) => c.id === activeCategory))
+  // 없는 카테고리가 URL에 들어오면 전체를 보여준다
+  const active = filters.find((cat) => cat.id === activeCategory)
+  const visible = active
+    ? posts.filter((p) => p.categories.some((c) => c.id === active.id))
+    : posts
 
   return (
     <div>
-      {/* Filter */}
-      <div className="flex flex-wrap gap-2 mb-8">
-        <button
-          onClick={() => setActiveCategory('all')}
-          className={`px-5 py-2 text-xs font-bold tracking-widest uppercase border-2 border-black transition-colors duration-200 ${
-            activeCategory === 'all' ? 'bg-black text-white' : 'bg-white text-black hover:bg-black hover:text-white'
-          }`}
-        >
-          전체 ({posts.length})
-        </button>
-        {allCategories.map((cat) => {
-          const count = posts.filter((p) => p.categories.some((c) => c.id === cat.id)).length
-          if (count === 0) return null
-          return (
-            <button
-              key={cat.id}
-              onClick={() => setActiveCategory(cat.id)}
-              className={`px-5 py-2 text-xs font-bold tracking-widest uppercase border-2 transition-colors duration-200 ${
-                activeCategory === cat.id
-                  ? 'bg-black text-white border-black'
-                  : 'bg-white text-black border-black hover:bg-black hover:text-white'
-              }`}
-            >
-              {cat.label} ({count})
-            </button>
-          )
-        })}
-      </div>
+      <CategoryFilter
+        items={[{id: null, label: '전체', count: posts.length}, ...filters]}
+        activeId={active?.id ?? null}
+      />
 
       {/* Grid */}
-      {filtered.length === 0 ? (
-        <p className="text-center text-gray-500 py-20 text-sm">해당 카테고리의 후기가 없습니다.</p>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((post) => (
-            <PostCard key={post.slug} post={post} />
-          ))}
-        </div>
-      )}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {visible.map((post) => (
+          <PostCard key={post.slug} post={post} />
+        ))}
+      </div>
     </div>
   )
+}
+
+/** URL의 ?category= 값으로 거른 목록. useSearchParams 때문에 Suspense 안에서 써야 한다. */
+export function FilteredPostGrid(props: Omit<Props, 'activeCategory'>) {
+  const activeCategory = useSearchParams().get('category')
+  return <PostGrid {...props} activeCategory={activeCategory} />
 }
