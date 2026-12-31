@@ -1,6 +1,7 @@
 import type {Metadata} from 'next'
+import {Suspense} from 'react'
 import Header from '@/components/Header'
-import PostGrid from '@/components/PostGrid'
+import PostGrid, {FilteredPostGrid} from '@/components/PostGrid'
 import {getAllCategories, getAllPostCards} from '@/lib/data'
 
 export const metadata: Metadata = {title: '후기'}
@@ -18,7 +19,10 @@ export default async function PostsPage() {
         </div>
       </div>
       <main className="max-w-6xl mx-auto px-6 py-10">
-        <PostGrid posts={posts} allCategories={allCategories} />
+        {/* 쿼리 문자열은 브라우저에서만 알 수 있으므로, 정적 HTML에는 전체 목록을 담아 둔다 */}
+        <Suspense fallback={<PostGrid posts={posts} allCategories={allCategories} />}>
+          <FilteredPostGrid posts={posts} allCategories={allCategories} />
+        </Suspense>
       </main>
     </>
   )

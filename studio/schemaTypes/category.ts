@@ -9,13 +9,15 @@ export const category = defineType({
       name: 'label',
       title: '이름',
       type: 'string',
+      description:
+        '음식 종류 하나를 가리키는 이름 (예: 탕). 한식·일식 같은 나라 구분이나 "탕·전골"처럼 둘을 묶은 이름은 쓰지 않습니다.',
       validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'slug',
       title: '슬러그',
       type: 'slug',
-      description: '필터/URL에 쓰이는 고유 키 (예: korean)',
+      description: '필터/URL에 쓰이는 고유 키 (예: soup)',
       validation: (rule) => rule.required(),
     }),
     defineField({
